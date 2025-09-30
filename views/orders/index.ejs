@@ -1,0 +1,124 @@
+<%- include('../layout/main', {body: `
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold mb-4">
+                <i class="fas fa-receipt me-2"></i>Order History
+            </h1>
+        </div>
+    </div>
+
+    ${orders.length === 0 ? `
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-receipt fa-4x text-muted mb-4"></i>
+                <h3>No orders yet</h3>
+                <p class="text-muted mb-4">When you place orders, they will appear here</p>
+                <a href="/products" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                </a>
+            </div>
+        </div>
+    ` : `
+        <div class="row">
+            <div class="col-12">
+                ${orders.map(order => `
+                    <div class="card mb-4 border-0 shadow-sm">
+                        <div class="card-header bg-transparent">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <h6 class="mb-0">Order #${order._id.toString().substring(0, 8)}</h6>
+                                    <small class="text-muted">
+                                        Placed on ${new Date(order.createdAt).toLocaleDateString('en-US', {
+                                            year: 'numeric',
+                                            month: 'long',
+                                            day: 'numeric'
+                                        })}
+                                    </small>
+                                </div>
+                                <div class="col-md-3 text-md-center mt-2 mt-md-0">
+                                    <span class="badge bg-${order.status === 'delivered' ? 'success' : order.status === 'cancelled' ? 'danger' : 'primary'} fs-6">
+                                        ${order.status.toUpperCase()}
+                                    </span>
+                                </div>
+                                <div class="col-md-3 text-md-end mt-2 mt-md-0">
+                                    <strong class="text-primary">$${order.totalAmount.toFixed(2)}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h6>Items (${order.items.length}):</h6>
+                                    <div class="row">
+                                        ${order.items.slice(0, 3).map(item => `
+                                            <div class="col-md-4 col-6 mb-3">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="${item.product.imageUrl}" class="rounded me-2" 
+                                                         style="width: 40px; height: 40px; object-fit: cover;" 
+                                                         alt="${item.product.name}">
+                                                    <div>
+                                                        <small class="fw-semibold d-block">${item.product.name}</small>
+                                                        <small class="text-muted">Qty: ${item.quantity}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                        ${order.items.length > 3 ? `
+                                            <div class="col-12">
+                                                <small class="text-muted">and ${order.items.length - 3} more items...</small>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6>Shipping Address:</h6>
+                                    <address class="small">
+                                        ${order.shippingAddress.street}<br>
+                                        ${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}<br>
+                                        ${order.shippingAddress.country}
+                                    </address>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <a href="/orders/${order._id}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+
+                <!-- Pagination -->
+                ${totalPages > 1 ? `
+                    <nav aria-label="Order history pagination">
+                        <ul class="pagination justify-content-center">
+                            ${hasPrevPage ? `
+                                <li class="page-item">
+                                    <a class="page-link" href="/orders?page=${currentPage - 1}">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </a>
+                                </li>
+                            ` : ''}
+                            
+                            ${Array.from({length: totalPages}, (_, i) => i + 1).map(page => `
+                                <li class="page-item ${page === currentPage ? 'active' : ''}">
+                                    <a class="page-link" href="/orders?page=${page}">${page}</a>
+                                </li>
+                            `).join('')}
+                            
+                            ${hasNextPage ? `
+                                <li class="page-item">
+                                    <a class="page-link" href="/orders?page=${currentPage + 1}">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            ` : ''}
+                        </ul>
+                    </nav>
+                ` : ''}
+            </div>
+        </div>
+    `}
+</div>
+`}) %>

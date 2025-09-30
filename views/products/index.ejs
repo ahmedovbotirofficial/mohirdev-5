@@ -1,0 +1,116 @@
+<%- include('../layout/main', {body: `
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-center mb-3">Our Products</h1>
+            <p class="lead text-center text-muted">Discover amazing products at great prices</p>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="GET" action="/products" class="d-flex">
+                <input class="form-control me-2" type="search" name="search" placeholder="Search products..." 
+                       value="${search}" aria-label="Search">
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+        <div class="col-md-4">
+            <form method="GET" action="/products">
+                <input type="hidden" name="search" value="${search}">
+                <select class="form-select" name="category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    ${categories.map(cat => `
+                        <option value="${cat}" ${selectedCategory === cat ? 'selected' : ''}>
+                            ${cat}
+                        </option>
+                    `).join('')}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row">
+        ${products.length === 0 ? `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                <h3>No products found</h3>
+                <p class="text-muted">Try adjusting your search or filters</p>
+            </div>
+        ` : products.map(product => `
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card h-100 shadow-sm border-0 product-card">
+                    <div class="card-img-top-wrapper">
+                        <img src="${product.imageUrl}" class="card-img-top" alt="${product.name}">
+                        ${!product.inStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">${product.name}</h5>
+                        <p class="card-text text-muted flex-grow-1">${product.description.length > 100 ? product.description.substring(0, 100) + '...' : product.description}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="h5 text-primary mb-0">$${product.price.toFixed(2)}</span>
+                                <span class="badge bg-secondary">${product.category}</span>
+                            </div>
+                            <div class="btn-group w-100" role="group">
+                                <a href="/products/${product._id}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                ${user && product.inStock ? `
+                                    <button class="btn btn-primary add-to-cart-btn" data-product-id="${product._id}">
+                                        <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                    </button>
+                                ` : !user ? `
+                                    <a href="/auth/login" class="btn btn-primary">
+                                        <i class="fas fa-sign-in-alt me-1"></i>Login to Buy
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('')}
+    </div>
+
+    <!-- Pagination -->
+    ${totalPages > 1 ? `
+        <div class="row">
+            <div class="col">
+                <nav aria-label="Products pagination">
+                    <ul class="pagination justify-content-center">
+                        ${hasPrevPage ? `
+                            <li class="page-item">
+                                <a class="page-link" href="/products?page=${currentPage - 1}&search=${search}&category=${selectedCategory}">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </a>
+                            </li>
+                        ` : ''}
+                        
+                        ${Array.from({length: totalPages}, (_, i) => i + 1).map(page => `
+                            <li class="page-item ${page === currentPage ? 'active' : ''}">
+                                <a class="page-link" href="/products?page=${page}&search=${search}&category=${selectedCategory}">
+                                    ${page}
+                                </a>
+                            </li>
+                        `).join('')}
+                        
+                        ${hasNextPage ? `
+                            <li class="page-item">
+                                <a class="page-link" href="/products?page=${currentPage + 1}&search=${search}&category=${selectedCategory}">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        ` : ''}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    ` : ''}
+</div>
+`}) %>
